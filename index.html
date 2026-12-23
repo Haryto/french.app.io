@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мій французький</title><meta name="theme-color" content="#06291d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Français"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><style>:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#06291d;color:#eef7f1;font:17px/1.45 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:auto;padding:16px}h1{font-size:26px}h2{margin:6px 0 12px;font-size:22px}h3{margin:10px 0 2px}
+small,.muted{color:#9ec4b0}.card{background:#0d3f2c;border-radius:16px;padding:16px;margin:0 0 14px}.locked{opacity:.55}
+button{font:inherit;color:#eef7f1;background:#12543a;border:2px solid transparent;border-radius:12px;padding:12px;width:100%;margin:0 0 10px;min-height:48px}
+button.main{background:#3fbf7f;color:#04251a;font-weight:700}button.sel{border-color:#8ff0bd}button:disabled{opacity:.7}
+.row{display:flex;flex-wrap:wrap;gap:6px}.row button{width:auto;flex:1 0 auto}.acc{min-width:44px;min-height:42px;padding:6px}
+.row .chip,.chip{width:auto;flex:0 0 auto}.line{min-height:70px;border-bottom:2px solid #2b7a58;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+input{width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #2b7a58;background:#041d15;color:#fff;margin-bottom:10px}
+.bar{height:10px;background:#041d15;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#3fbf7f}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}.top button{width:auto;margin:0}
+.result{border-radius:14px;padding:14px;margin-top:8px}.good{background:#17693f}.bad{background:#6b2b2b}.result button{margin:10px 0 0}
+.assoc{color:#c8f5a8;font-size:15px}.word{padding:10px 0;border-bottom:1px solid #16553b}.flip{text-align:center;min-height:200px}
+</style></head><body><main id="app"></main><script>// Урок 1. [фр., укр., асоціація, приклад фр., приклад укр.]
+const WORDS=[
+["salut","привіт","RU салют","Salut, ça va ?","Привіт, як справи?"],
+["le nom","прізвище","EN name · NO navn","Quel est votre nom ?","Яке ваше прізвище?"],
+["le prénom","ім’я","","Mon prénom est Alex.","Моє ім’я Алекс."],
+["l’ami","друг","EN amicable","C’est un ami.","Це друг."],
+["le collègue","колега","RU коллега · EN colleague · NO kollega","Voici mon collègue.","Ось мій колега."],
+["le travail","робота","пастка: EN travel = подорож","Je suis au travail.","Я на роботі."],
+["le bureau","офіс, письмовий стіл","RU бюро · EN bureau","Elle est au bureau.","Вона в офісі."],
+["l’équipe","команда","RU экипаж · EN equip","Nous avons une bonne équipe.","У нас хороша команда."],
+["le client","клієнт","RU клиент · EN client","Le client est là.","Клієнт тут."],
+["l’âge","вік","EN age","Quel âge avez-vous ?","Скільки вам років?"],
+["l’an","рік","EN annual","J’ai un an d’expérience.","У мене рік досвіду."],
+["l’adresse","адреса","RU адрес · EN address · NO adresse","Quelle est ton adresse ?","Яка твоя адреса?"],
+["la ville","місто","пастка: EN village = село","La ville est grande.","Місто велике."],
+["la langue","мова, язик","EN language","Le français est une belle langue.","Французька — гарна мова."],
+["le professeur","викладач, учитель","RU профессор (але тут будь-який учитель)","Je suis professeur.","Я викладач."],
+["la faim","голод","EN famine","J’ai faim.","Я голодний."],
+["la soif","спрага","","Tu as soif ?","Ти хочеш пити?"],
+["la raison","слушність, причина","EN reason","Vous avez raison.","Ви маєте рацію."],
+["le problème","проблема","RU проблема · EN problem · NO problem","Il y a un problème.","Є проблема."],
+["le rendez-vous","зустріч за домовленістю","RU рандеву","J’ai un rendez-vous.","У мене зустріч."],
+["la pause","перерва","RU пауза · EN pause · NO pause","C’est la pause.","Це перерва."],
+["fatigué","втомлений","EN fatigue","Je suis fatigué.","Я втомлений."],
+["prêt","готовий","","Tu es prêt ?","Ти готовий?"],
+["content","задоволений","EN content","Il est content.","Він задоволений."]];
+// Скласти речення: [укр., фр.]
+const BUILD=[
+["Я викладач.","Je suis professeur"],["Ти в офісі.","Tu es au bureau"],["Ми готові.","Nous sommes prêts"],
+["У мене зустріч.","J’ai un rendez-vous"],["Ви маєте рацію.","Vous avez raison"],["Вони на роботі.","Ils sont au travail"],
+["У неї новий колега.","Elle a un nouveau collègue"],["У нас є одне питання.","Nous avons une question"],["Вона дуже задоволена.","Elle est très contente"]];
+// Пропуск: [речення, укр., відповідь, варіанти]
+const BLANK=[
+["Je ___ fatigué.","Я втомлений.","suis",["suis","es","est","ai"]],
+["Tu ___ faim ?","Ти голодний?","as",["as","es","a","ai"]],
+["Il ___ au bureau.","Він в офісі.","est",["est","a","es","sont"]],
+["Nous ___ une pause.","У нас перерва.","avons",["avons","sommes","avez","ont"]],
+["Vous ___ prêt ?","Ви готові?","êtes",["êtes","avez","es","sont"]],
+["Elles ___ soif.","Вони хочуть пити.","ont",["ont","sont","a","avons"]],
+["J’___ 24 ans.","Мені 24 роки.","ai",["ai","suis","as","a"]],
+["Les clients ___ contents.","Клієнти задоволені.","sont",["sont","ont","est","êtes"]],
+["Marie ___ une bonne équipe.","У Марі хороша команда.","a",["a","est","as","ont"]]];
+// Дієвідміна: [дієслово, особа, відповідь]
+const CONJ=[["être","je","suis"],["être","tu","es"],["être","il / elle","est"],["être","nous","sommes"],["être","vous","êtes"],["être","ils / elles","sont"],
+["avoir","je","ai"],["avoir","nous","avons"],["avoir","vous","avez"],["avoir","ils / elles","ont"]];
+// Переклад: [укр., прийнятні варіанти]
+const TRANS=[
+["Я готовий.",["Je suis prêt"]],
+["Ти (на «ти») втомлений?",["Tu es fatigué ?","Es-tu fatigué ?","Est-ce que tu es fatigué ?"]],
+["У мене проблема.",["J’ai un problème"]],
+["Ми в офісі.",["Nous sommes au bureau","On est au bureau"]],
+["Ви (на «ви») маєте зустріч.",["Vous avez un rendez-vous"]],
+["Вона моя колега.",["Elle est ma collègue","C’est ma collègue"]],
+["Він хоче їсти (голодний).",["Il a faim"]],
+["Вони (чоловіки) задоволені.",["Ils sont contents"]]];
+const THEORY=`<h3>Займенники</h3><p>je — я, tu — ти, il/elle — він/вона, nous — ми, vous — ви, ils/elles — вони.</p>
+<h3>être — бути</h3><p>je suis · tu es · il est · nous sommes · vous êtes · ils sont</p>
+<h3>avoir — мати</h3><p>j’ai · tu as · il a · nous avons · vous avez · ils ont</p>
+<h3>Важливо</h3><p>Вік, голод, спрага й слушність — з <b>avoir</b>: J’ai 24 ans. J’ai faim. Tu as raison.</p>
+<p>Прикметник узгоджується: il est content → elle est contente → ils sont contents.</p>
+<p>je перед голосним скорочується: j’ai.</p>`;
+
+const KEY='fr-l1',$=s=>document.querySelector(s),app=$('#app');
+const fresh=()=>({hist:[],q:[],pos:0,round:1,methods:['choice','type','sentence'],srs:{}});
+let S=fresh(); try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.hist)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const clean=s=>s.toLowerCase().normalize('NFC').replace(/[’‘`´]/g,"'").replace(/[.,!?;:«»"]/g,' ').replace(/\s+/g,' ').replace(/' /g,"'").trim();
+const bare=s=>clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/-/g,' ');
+// 0 = помилка, 1 = точно, 2 = зараховано без акцентів
+function check(input,answers){for(const a of answers)if(clean(input)===clean(a))return[1,a];for(const a of answers)if(bare(input)===bare(a))return[2,a];return[0,answers[0]]}
+const noArt=w=>w.replace(/^(le |la |les |l’)/,'');
+const POOL=[...WORDS.map((w,i)=>['w',i]),...BUILD.map((_,i)=>['b',i]),...BLANK.map((_,i)=>['f',i]),...CONJ.map((_,i)=>['c',i]),...TRANS.map((_,i)=>['t',i])];
+const METHODS={cards:'Картки з інтервальним повторенням',choice:'Вибір із варіантів',type:'Введення з клавіатури',sentence:'Слова в реченнях'};
+const last=()=>S.hist.slice(-100),ok=()=>last().filter(Boolean).length,passed=()=>S.passed||(S.hist.length>=100&&ok()>=90);
+
+function home(){const n=last().length,p=n?Math.round(ok()/n*100):0;
+app.innerHTML=`<h1>Мій французький</h1>
+<div class="card"><small>Урок 1 · A1</small><h2>être, avoir, займенники</h2><p class="muted">Знайомство та робота</p>
+<div class="bar"><i style="width:${Math.min(ok(),100)}%"></i></div><p>${ok()} правильних з останніх ${n} (${p}%) · потрібно 90 зі 100</p></div>
+<button class="main" id="go">Перевірка: коло ${S.round}, ${S.pos}/${POOL.length}</button>
+<button id="words">Вчити нові слова</button><button id="help">Довідка й словник</button>
+<div class="card ${passed()?'':'locked'}"><small>Урок 2</small><h2>Дієслова I групи</h2><p class="muted">${passed()?'Відкрито! Вміст буде в наступній версії.':'Відкриється після 90% в уроці 1'}</p></div>
+<div class="row"><button id="exp">Зберегти прогрес</button><button id="imp">Відновити</button></div><input type="file" id="file" accept=".json" hidden>`;
+$('#go').onclick=quiz;$('#words').onclick=setup;$('#help').onclick=()=>help(home);
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='french-progress.json';a.click()};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.hist)||!Array.isArray(x.q))throw 0;S=Object.assign(fresh(),x);save();home()}catch(_){alert('Це не файл прогресу')}}}
+
+const screen=(t,back)=>{app.innerHTML=`<div class="top"><button id="back">‹ Назад</button><span>${t}</span></div><div id="body"></div>`;$('#back').onclick=back;window.scrollTo(0,0);return $('#body')};
+function help(back){const b=screen('Довідка',back);b.innerHTML=`<div class="card">${THEORY}</div><h2>Словник</h2>`+WORDS.map(w=>`<div class="word"><b>${w[0]}</b> — ${w[1]}${w[2]?`<div class="assoc">${w[2]}</div>`:''}<div class="muted">${w[3]} ${w[4]}</div></div>`).join('')}
+
+// Одна вправа. done(правильно) викликається після «Далі».
+function ask(b,[type,i],method,done){
+ const w=WORDS[i];
+ const finish=(res,right,extra)=>{b.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+  const d=document.createElement('div');d.className='result '+(res?'good':'bad');
+  d.innerHTML=(res===1?'Правильно':res===2?`Зараховано. Правильно пишеться: <b>${esc(right)}</b>`:`Помилка. Відповідь: <b>${esc(right)}</b>`)+(extra?`<div class="assoc">${extra}</div>`:'')+'<button class="main" id="next">Далі</button>';
+  b.appendChild(d);$('#next').onclick=()=>done(!!res);d.scrollIntoView({block:'nearest'})};
+ const options=(head,opts,right,extra,shown)=>{b.innerHTML=head+opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('');
+  b.querySelectorAll('.opt').forEach((el,k)=>el.onclick=()=>{el.classList.add('sel');finish(opts[k]===right?1:0,shown||right,extra)})};
+ const typing=(head,answers,extra)=>{b.innerHTML=head+`<form><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Напишіть французькою"><div class="row">${[...'éèêàçùîô’'].map(c=>`<button type="button" class="acc">${c}</button>`).join('')}</div><button class="main">Перевірити</button></form>`;
+  const inp=b.querySelector('input');b.querySelectorAll('.acc').forEach(k=>k.onclick=()=>{inp.setRangeText(k.textContent,inp.selectionStart,inp.selectionEnd,'end');inp.focus()});
+  b.querySelector('form').onsubmit=e=>{e.preventDefault();if(!inp.value.trim()||inp.disabled)return;const[r,a]=check(inp.value,answers);finish(r,a,extra)}};
+ const head=(k,q)=>`<small>${k}</small><h2>${q}</h2>`;
+ if(type==='w'){const others=shuffle(WORDS.filter((_,k)=>k!==i)).slice(0,3);
+  if(method==='type')typing(head('Напишіть слово',w[1]),[w[0],noArt(w[0])],w[2]);
+  else if(method==='sentence'){const t=noArt(w[0]);options(head('Вставте слово',esc(w[3].replace(new RegExp(t,'i'),'___')))+`<p class="muted">${w[4]}</p>`,shuffle([t,...others.map(o=>noArt(o[0]))]),t,w[2])}
+  else options(head('Що це означає?',w[0]),shuffle([w[1],...others.map(o=>o[1])]),w[1],w[2])}
+ if(type==='f'){const x=BLANK[i];options(head('Заповніть пропуск',x[0])+`<p class="muted">${x[1]}</p>`,shuffle(x[3]),x[2])}
+ if(type==='c'){const x=CONJ[i];typing(head(`Провідміняйте ${x[0]}`,x[1]+' …'),x[0]==='avoir'&&x[1]==='je'?['ai',"j’ai"]:[x[2],...x[1].split(' / ').map(p=>p+' '+x[2])])}
+ if(type==='t')typing(head('Перекладіть',TRANS[i][0]),TRANS[i][1]);
+ if(type==='b'){const x=BUILD[i],words=x[1].split(' ');let chosen=[];const order=shuffle(words.map((t,k)=>k));
+  const draw=()=>{b.innerHTML=head('Складіть речення',x[0])+`<div class="line">${chosen.map(k=>`<button class="chip" data-r="${k}">${words[k]}</button>`).join('')}</div><div class="row">${order.filter(k=>!chosen.includes(k)).map(k=>`<button class="chip" data-a="${k}">${words[k]}</button>`).join('')}</div>`;
+   b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{chosen.push(+el.dataset.a);draw();if(chosen.length===words.length){const[r]=check(chosen.map(k=>words[k]).join(' '),[x[1]]);finish(r,x[1])}});
+   b.querySelectorAll('[data-r]').forEach(el=>el.onclick=()=>{chosen=chosen.filter(k=>k!==+el.dataset.r);draw()})};draw()}
+}
+
+function quiz(){
+ if(S.pos>=S.q.length){if(S.q.length)S.round++;S.q=shuffle(POOL.map((_,k)=>k));S.pos=0;save()}
+ const b=screen(`Коло ${S.round} · ${S.pos+1}/${POOL.length} · ${ok()}/90`,home),item=POOL[S.q[S.pos]];
+ const m=S.methods.filter(x=>x!=='cards');
+ ask(b,item,m.length?pick(m):'choice',r=>{const was=passed();S.hist=[...S.hist,r].slice(-100);S.pos++;
+  if(!was&&S.hist.length>=100&&ok()>=90){S.passed=true;save();alert('90% є! Урок 1 пройдено.');return home()}save();quiz()})}
+
+function setup(){const b=screen('Нові слова',home);
+ b.innerHTML='<h2>Оберіть методи</h2>'+Object.entries(METHODS).map(([k,v])=>`<button class="opt m ${S.methods.includes(k)?'sel':''}" data-k="${k}">${v}</button>`).join('')+'<p class="muted">До 8 слів за раз. Ці вправи не входять у 90%.</p><button class="main" id="start">Почати</button>';
+ b.querySelectorAll('.m').forEach(el=>el.onclick=()=>{const k=el.dataset.k;S.methods=S.methods.includes(k)?S.methods.filter(x=>x!==k):[...S.methods,k];el.classList.toggle('sel');save()});
+ $('#start').onclick=()=>{if(!S.methods.length)return alert('Оберіть хоча б один метод');study()}}
+
+// Лейтнер: коробки 0–5, інтервал у днях
+const DAYS=[0,1,2,4,8,16];
+function study(){
+ const now=Date.now(),due=WORDS.map((_,i)=>i).filter(i=>!S.srs[i]||S.srs[i].due<=now).slice(0,8);
+ if(!due.length){screen('Нові слова',home).innerHTML='<h2>На сьогодні все повторено</h2>';return}
+ const steps=[];for(const m of Object.keys(METHODS).filter(k=>S.methods.includes(k)))for(const i of shuffle(due))steps.push([m,i]);
+ const failed=new Set();let n=0;
+ const grade=(i,r)=>{if(!r)failed.add(i)};
+ const step=()=>{
+  if(n>=steps.length){for(const i of due){const box=failed.has(i)?0:Math.min((S.srs[i]?.box||0)+1,5);S.srs[i]={box,due:Date.now()+DAYS[box]*864e5}}save();screen('Готово',home).innerHTML=`<h2>Повторено слів: ${due.length}</h2><p>З помилками: ${failed.size}. Вони повернуться наступного разу.</p>`;return}
+  const[m,i]=steps[n],b=screen(`${n+1}/${steps.length}`,home),w=WORDS[i],nx=r=>{grade(i,r);n++;step()};
+  if(m!=='cards')return ask(b,['w',i],m,nx);
+  b.innerHTML=`<div class="card flip"><h2>${w[0]}</h2><p class="muted">${w[3]}</p></div><button class="main" id="show">Показати</button>`;
+  $('#show').onclick=()=>{b.innerHTML=`<div class="card flip"><h2>${w[0]}</h2><p>${w[1]}</p><div class="assoc">${w[2]}</div><p class="muted">${w[3]}<br>${w[4]}</p></div><div class="row two"><button id="no">Не знаю</button><button class="main" id="yes">Знаю</button></div>`;$('#no').onclick=()=>nx(false);$('#yes').onclick=()=>nx(true)}};
+ step()}
+home();
+if('serviceWorker' in navigator && location.protocol==='https:' && document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
